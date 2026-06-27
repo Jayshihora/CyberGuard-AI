@@ -1,0 +1,354 @@
+/**
+ * CyberGuard AI — Global CSS
+ * Design system with Tailwind v4 @theme configuration.
+ * All custom tokens defined here as CSS custom properties.
+ */
+
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&display=swap');
+@import "tailwindcss";
+
+/* ══════════════════════════════════════════════════════════════
+   TAILWIND v4 THEME
+   All custom design tokens defined with @theme
+══════════════════════════════════════════════════════════════ */
+@theme {
+  /* ── Colors ────────────────────────────────────────────── */
+  --color-bg-base: #0a0a0f;
+  --color-bg-surface: #111118;
+  --color-bg-elevated: #1a1a2e;
+
+  --color-neon-green: #00FF41;
+  --color-neon-green-50: #e6fff0;
+  --color-neon-green-100: #b3ffd0;
+  --color-neon-green-400: #1aff70;
+  --color-neon-green-500: #00FF41;
+  --color-neon-green-600: #00cc34;
+  --color-neon-green-700: #009927;
+
+  --color-cyan: #00D4FF;
+  --color-cyan-500: #00D4FF;
+  --color-cyan-600: #00a9cc;
+
+  /* ── Fonts ─────────────────────────────────────────────── */
+  --font-sans: 'Inter', system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', 'Courier New', monospace;
+
+  /* ── Spacing ────────────────────────────────────────────── */
+  --spacing-topnav-h: 64px;
+
+  /* ── Border Radius ──────────────────────────────────────── */
+  --radius-2xl: 1rem;
+  --radius-3xl: 1.5rem;
+
+  /* ── Shadows ────────────────────────────────────────────── */
+  --shadow-neon-green: 0 0 20px rgba(0, 255, 65, 0.3);
+  --shadow-neon-green-sm: 0 0 10px rgba(0, 255, 65, 0.2);
+  --shadow-neon-cyan: 0 0 20px rgba(0, 212, 255, 0.3);
+  --shadow-neon-cyan-sm: 0 0 10px rgba(0, 212, 255, 0.2);
+  --shadow-glass: 0 8px 32px rgba(0, 0, 0, 0.4);
+  --shadow-glass-sm: 0 4px 16px rgba(0, 0, 0, 0.3);
+
+  /* ── Animations ─────────────────────────────────────────── */
+  --animate-pulse-neon: pulse-neon 2s ease-in-out infinite;
+  --animate-scan-line: scan-line 3s linear infinite;
+  --animate-fade-in-up: fade-in-up 0.5s ease-out forwards;
+  --animate-shimmer: shimmer 2s linear infinite;
+  --animate-flicker: flicker 5s ease-in-out infinite;
+}
+
+/* ══════════════════════════════════════════════════════════════
+   CSS CUSTOM PROPERTIES (Runtime Variables)
+══════════════════════════════════════════════════════════════ */
+:root {
+  --color-bg: #0a0a0f;
+  --color-surface: #111118;
+  --color-elevated: #1a1a2e;
+  --color-neon-green-val: #00FF41;
+  --color-cyan-val: #00D4FF;
+  --color-text: #e8e8f0;
+  --color-text-muted: #8888a8;
+  --color-border: rgba(255, 255, 255, 0.08);
+  --color-glass: rgba(255, 255, 255, 0.03);
+  --sidebar-width: 260px;
+  --topnav-height: 64px;
+}
+
+/* ══════════════════════════════════════════════════════════════
+   BASE RESETS
+══════════════════════════════════════════════════════════════ */
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  scroll-behavior: smooth;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+body {
+  background-color: #0a0a0f;
+  color: #e8e8f0;
+  font-family: 'Inter', system-ui, sans-serif;
+  line-height: 1.6;
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* Custom scrollbar */
+::-webkit-scrollbar { width: 5px; height: 5px; }
+::-webkit-scrollbar-track { background: #111118; }
+::-webkit-scrollbar-thumb {
+  background: rgba(0, 255, 65, 0.25);
+  border-radius: 3px;
+}
+::-webkit-scrollbar-thumb:hover { background: rgba(0, 255, 65, 0.5); }
+
+/* Selection */
+::selection {
+  background: rgba(0, 255, 65, 0.2);
+  color: #fff;
+}
+
+/* ══════════════════════════════════════════════════════════════
+   COMPONENT CLASSES
+══════════════════════════════════════════════════════════════ */
+
+/* ── Glass Card ─────────────────────────────────────────── */
+.glass-card {
+  position: relative;
+  border-radius: 1rem;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(17, 17, 24, 0.7);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+}
+
+/* ── Neon Text ───────────────────────────────────────────── */
+.text-neon-green {
+  color: #00FF41;
+  text-shadow: 0 0 10px rgba(0, 255, 65, 0.4);
+}
+
+.text-neon-cyan {
+  color: #00D4FF;
+  text-shadow: 0 0 10px rgba(0, 212, 255, 0.4);
+}
+
+.text-gradient-neon {
+  background: linear-gradient(135deg, #00FF41, #00D4FF);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+/* ── Buttons ─────────────────────────────────────────────── */
+.btn-primary {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.625rem 1.25rem;
+  border-radius: 0.75rem;
+  font-weight: 700;
+  font-size: 0.875rem;
+  transition: all 200ms ease;
+  background: linear-gradient(135deg, #00FF41, #00cc34);
+  color: #0a0a0f;
+  box-shadow: 0 0 20px rgba(0, 255, 65, 0.3);
+}
+.btn-primary:hover {
+  box-shadow: 0 0 30px rgba(0, 255, 65, 0.5);
+  transform: translateY(-1px);
+}
+
+.btn-secondary {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.625rem 1.25rem;
+  border-radius: 0.75rem;
+  font-weight: 600;
+  font-size: 0.875rem;
+  transition: all 200ms ease;
+  background: rgba(255, 255, 255, 0.05);
+  color: #e8e8f0;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+.btn-secondary:hover {
+  background: rgba(255, 255, 255, 0.1);
+  border-color: rgba(0, 255, 65, 0.3);
+  color: #00FF41;
+}
+
+.btn-cyan {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.625rem 1.25rem;
+  border-radius: 0.75rem;
+  font-weight: 700;
+  font-size: 0.875rem;
+  transition: all 200ms ease;
+  background: linear-gradient(135deg, #00D4FF, #009ab8);
+  color: #0a0a0f;
+  box-shadow: 0 0 20px rgba(0, 212, 255, 0.3);
+}
+.btn-cyan:hover {
+  box-shadow: 0 0 30px rgba(0, 212, 255, 0.5);
+  transform: translateY(-1px);
+}
+
+.btn-ghost {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.5rem 1rem;
+  border-radius: 0.75rem;
+  font-weight: 500;
+  font-size: 0.875rem;
+  transition: all 200ms ease;
+  color: #8888a8;
+}
+.btn-ghost:hover {
+  background: rgba(255, 255, 255, 0.05);
+  color: #e8e8f0;
+}
+
+/* ── Input Field ─────────────────────────────────────────── */
+.input-field {
+  width: 100%;
+  padding: 0.75rem 1rem;
+  border-radius: 0.75rem;
+  font-size: 0.875rem;
+  font-weight: 500;
+  transition: all 200ms ease;
+  outline: none;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  color: #e8e8f0;
+}
+.input-field::placeholder { color: #8888a8; }
+.input-field:focus {
+  border-color: rgba(0, 255, 65, 0.5);
+  box-shadow: 0 0 0 3px rgba(0, 255, 65, 0.1);
+  background: rgba(255, 255, 255, 0.07);
+}
+
+/* ── Badge ───────────────────────────────────────────────── */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  padding: 0.25rem 0.625rem;
+  border-radius: 9999px;
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+.badge-green {
+  background: rgba(0, 255, 65, 0.15);
+  color: #00FF41;
+  border: 1px solid rgba(0, 255, 65, 0.3);
+}
+.badge-cyan {
+  background: rgba(0, 212, 255, 0.15);
+  color: #00D4FF;
+  border: 1px solid rgba(0, 212, 255, 0.3);
+}
+.badge-red {
+  background: rgba(255, 60, 60, 0.15);
+  color: #ff6b6b;
+  border: 1px solid rgba(255, 60, 60, 0.3);
+}
+.badge-yellow {
+  background: rgba(255, 200, 0, 0.15);
+  color: #ffc800;
+  border: 1px solid rgba(255, 200, 0, 0.3);
+}
+.badge-gray {
+  background: rgba(150, 150, 180, 0.1);
+  color: #9696b4;
+  border: 1px solid rgba(150, 150, 180, 0.2);
+}
+
+/* ── Status dot ──────────────────────────────────────────── */
+.status-dot-online {
+  display: inline-block;
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+  background: #00FF41;
+  box-shadow: 0 0 8px rgba(0, 255, 65, 0.6);
+  animation: pulse-neon 2s ease-in-out infinite;
+}
+
+/* ── Hero grid ───────────────────────────────────────────── */
+.hero-grid {
+  background-image:
+    linear-gradient(rgba(0, 255, 65, 0.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0, 255, 65, 0.04) 1px, transparent 1px);
+  background-size: 60px 60px;
+  animation: grid-flow 8s linear infinite;
+}
+
+/* ── No scrollbar ────────────────────────────────────────── */
+.no-scrollbar::-webkit-scrollbar { display: none; }
+.no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+/* ── Skeleton ────────────────────────────────────────────── */
+.skeleton {
+  border-radius: 0.5rem;
+  background: linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0.05) 25%,
+    rgba(255, 255, 255, 0.1) 50%,
+    rgba(255, 255, 255, 0.05) 75%
+  );
+  background-size: 200% 100%;
+  animation: shimmer 2s linear infinite;
+}
+
+/* ── Glow utilities ──────────────────────────────────────── */
+.glow-green { box-shadow: 0 0 20px rgba(0, 255, 65, 0.3); }
+.glow-cyan { box-shadow: 0 0 20px rgba(0, 212, 255, 0.3); }
+.section-title { font-size: 1.125rem; font-weight: 700; color: #fff; }
+.section-subtitle { font-size: 0.875rem; color: #8888a8; margin-top: 0.25rem; }
+.divider { width: 100%; border-top: 1px solid rgba(255,255,255,0.1); margin: 1.5rem 0; }
+
+/* ══════════════════════════════════════════════════════════════
+   KEYFRAME ANIMATIONS
+══════════════════════════════════════════════════════════════ */
+@keyframes pulse-neon {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.4; }
+}
+
+@keyframes scan-line {
+  0% { transform: translateY(-100%); }
+  100% { transform: translateY(100vh); }
+}
+
+@keyframes fade-in-up {
+  0% { opacity: 0; transform: translateY(20px); }
+  100% { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes shimmer {
+  0% { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
+
+@keyframes grid-flow {
+  0% { background-position: 0 0; }
+  100% { background-position: 0 60px; }
+}
+
+@keyframes flicker {
+  0%, 100% { opacity: 1; }
+  92% { opacity: 1; }
+  93% { opacity: 0.8; }
+  94% { opacity: 1; }
+  96% { opacity: 0.9; }
+}

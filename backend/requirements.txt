@@ -1,0 +1,26 @@
+# CyberGuard AI — Backend Dependencies
+# Core
+fastapi==0.115.6
+uvicorn[standard]==0.32.1
+
+# Database
+sqlalchemy==2.0.36
+alembic==1.14.0
+
+# Auth
+python-jose[cryptography]==3.3.0
+passlib[bcrypt]==1.7.4
+python-multipart==0.0.20
+
+# Pydantic
+pydantic==2.10.3
+pydantic-settings==2.7.0
+email-validator==2.2.0     # Required for Pydantic's EmailStr field type
+
+# AI
+google-generativeai==0.8.3
+
+# Utils
+python-dotenv==1.0.1
+httpx==0.28.1
+aiofiles==24.1.0
