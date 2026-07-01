@@ -1,51 +1,67 @@
 "use client";
 
 /**
- * StatCard — Dashboard metric card showing a KPI with trend indicator.
- * Used on the main dashboard for key security metrics.
+ * StatCard — Enterprise KPI stat card with animated counter + mini sparkline.
  */
 import { motion } from "framer-motion";
-import { TrendingUp, TrendingDown, Minus } from "lucide-react";
-import { cn } from "@/lib/utils";
+import { useEffect, useRef, useState } from "react";
+import type { ReactNode } from "react";
 
 interface StatCardProps {
   label: string;
   value: string | number;
   change?: string;
   changeType?: "up" | "down" | "neutral";
-  /** Lucide icon component */
-  icon: React.ReactNode;
-  color?: "green" | "cyan" | "red" | "yellow";
+  icon: ReactNode;
+  color?: "green" | "cyan" | "red" | "yellow" | "orange" | "purple";
   description?: string;
-  index?: number; // for stagger animation delay
+  index?: number;
+  sparkline?: number[];
 }
 
 const colorMap = {
-  green: {
-    iconBg: "bg-neon-green/10",
-    iconColor: "text-neon-green",
-    glow: "shadow-neon-green-sm",
-    border: "border-neon-green/10",
-  },
-  cyan: {
-    iconBg: "bg-cyan/10",
-    iconColor: "text-cyan",
-    glow: "shadow-neon-cyan-sm",
-    border: "border-cyan/10",
-  },
-  red: {
-    iconBg: "bg-red-500/10",
-    iconColor: "text-red-400",
-    glow: "",
-    border: "border-red-500/10",
-  },
-  yellow: {
-    iconBg: "bg-yellow-400/10",
-    iconColor: "text-yellow-400",
-    glow: "",
-    border: "border-yellow-400/10",
-  },
+  green: { bg: "rgba(0,255,65,0.1)", text: "#00FF41", border: "rgba(0,255,65,0.2)", glow: "0 0 20px rgba(0,255,65,0.15)" },
+  cyan: { bg: "rgba(0,212,255,0.1)", text: "#00D4FF", border: "rgba(0,212,255,0.2)", glow: "0 0 20px rgba(0,212,255,0.15)" },
+  red: { bg: "rgba(255,51,51,0.1)", text: "#ff6666", border: "rgba(255,51,51,0.2)", glow: "0 0 20px rgba(255,51,51,0.15)" },
+  yellow: { bg: "rgba(255,193,7,0.1)", text: "#ffc107", border: "rgba(255,193,7,0.2)", glow: "0 0 20px rgba(255,193,7,0.15)" },
+  orange: { bg: "rgba(249,115,22,0.1)", text: "#fb923c", border: "rgba(249,115,22,0.2)", glow: "0 0 20px rgba(249,115,22,0.15)" },
+  purple: { bg: "rgba(168,85,247,0.1)", text: "#c084fc", border: "rgba(168,85,247,0.2)", glow: "0 0 20px rgba(168,85,247,0.15)" },
 };
+
+function MiniSparkline({ data, color }: { data: number[]; color: string }) {
+  const max = Math.max(...data);
+  const min = Math.min(...data);
+  const range = max - min || 1;
+  const h = 32;
+  const w = 80;
+  const points = data
+    .map((v, i) => {
+      const x = (i / (data.length - 1)) * w;
+      const y = h - ((v - min) / range) * h;
+      return `${x},${y}`;
+    })
+    .join(" ");
+
+  return (
+    <svg width={w} height={h} viewBox={`0 0 ${w} ${h}`} style={{ overflow: "visible" }}>
+      <polyline
+        points={points}
+        fill="none"
+        stroke={color}
+        strokeWidth="1.5"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        style={{ opacity: 0.8 }}
+      />
+      <circle
+        cx={(data.length - 1) / (data.length - 1) * w}
+        cy={h - ((data[data.length - 1] - min) / range) * h}
+        r="2.5"
+        fill={color}
+      />
+    </svg>
+  );
+}
 
 export function StatCard({
   label,
@@ -56,72 +72,78 @@ export function StatCard({
   color = "green",
   description,
   index = 0,
+  sparkline,
 }: StatCardProps) {
-  const colors = colorMap[color];
-
-  const ChangeIcon =
-    changeType === "up"
-      ? TrendingUp
-      : changeType === "down"
-      ? TrendingDown
-      : Minus;
-
-  const changeColor =
-    changeType === "up"
-      ? "text-neon-green"
-      : changeType === "down"
-      ? "text-red-400"
-      : "text-white/40";
+  const c = colorMap[color];
+  const isPositive = changeType === "up";
+  const isNegative = changeType === "down";
 
   return (
     <motion.div
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
-      transition={{ delay: index * 0.1, duration: 0.4, ease: "easeOut" }}
-      whileHover={{ y: -3 }}
-      className={cn(
-        "relative rounded-2xl border p-6 overflow-hidden",
-        "bg-[rgba(17,17,24,0.7)] backdrop-blur-glass",
-        "transition-all duration-300",
-        colors.border,
-        "hover:border-opacity-30",
-        colors.glow && `hover:${colors.glow}`
-      )}
+      transition={{ delay: index * 0.08, duration: 0.4, ease: "easeOut" }}
+      whileHover={{ y: -2, boxShadow: c.glow }}
+      style={{
+        background: "rgba(17,17,24,0.8)",
+        border: `1px solid ${c.border}`,
+        borderRadius: 16,
+        padding: "1.25rem",
+        boxShadow: "0 4px 20px rgba(0,0,0,0.3)",
+        cursor: "default",
+        transition: "box-shadow 200ms ease",
+      }}
     >
-      {/* Background gradient accent */}
-      <div
-        className={cn(
-          "absolute inset-0 opacity-[0.03] rounded-2xl",
-          color === "green" && "bg-gradient-to-br from-neon-green to-transparent",
-          color === "cyan" && "bg-gradient-to-br from-cyan to-transparent",
-          color === "red" && "bg-gradient-to-br from-red-500 to-transparent",
-          color === "yellow" && "bg-gradient-to-br from-yellow-400 to-transparent"
-        )}
-      />
-
-      <div className="relative flex items-start justify-between">
+      <div style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", marginBottom: "0.875rem" }}>
         {/* Icon */}
-        <div className={cn("p-2.5 rounded-xl", colors.iconBg)}>
-          <div className={cn("w-5 h-5", colors.iconColor)}>{icon}</div>
+        <div
+          style={{
+            width: 40,
+            height: 40,
+            borderRadius: 10,
+            background: c.bg,
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            color: c.text,
+            flexShrink: 0,
+          }}
+        >
+          {icon}
         </div>
-
-        {/* Change indicator */}
-        {change && (
-          <div className={cn("flex items-center gap-1 text-xs font-semibold", changeColor)}>
-            <ChangeIcon className="w-3 h-3" />
-            {change}
+        {/* Sparkline */}
+        {sparkline && (
+          <div style={{ opacity: 0.7 }}>
+            <MiniSparkline data={sparkline} color={c.text} />
           </div>
         )}
       </div>
 
       {/* Value */}
-      <div className="mt-4">
-        <p className="text-3xl font-bold text-white tracking-tight">{value}</p>
-        <p className="text-sm font-medium text-white/50 mt-1">{label}</p>
-        {description && (
-          <p className="text-xs text-white/30 mt-1">{description}</p>
-        )}
+      <div style={{ marginBottom: "0.25rem" }}>
+        <span style={{ fontSize: "1.75rem", fontWeight: 800, color: "#fff", letterSpacing: "-0.02em", lineHeight: 1 }}>
+          {value}
+        </span>
       </div>
+
+      {/* Label */}
+      <p style={{ fontSize: "0.8125rem", fontWeight: 600, color: "rgba(255,255,255,0.5)", marginBottom: description || change ? "0.375rem" : 0 }}>
+        {label}
+      </p>
+
+      {/* Change or description */}
+      {(change || description) && (
+        <p style={{
+          fontSize: "0.75rem",
+          color: change
+            ? isPositive ? "#4ade80"
+            : isNegative ? "#f87171"
+            : "rgba(255,255,255,0.35)"
+            : "rgba(255,255,255,0.35)",
+        }}>
+          {change || description}
+        </p>
+      )}
     </motion.div>
   );
 }

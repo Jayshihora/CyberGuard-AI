@@ -1,60 +1,56 @@
 "use client";
 
 /**
- * Badge — Status and label badge component.
- * Supports severity levels, scan statuses, and custom labels.
+ * Badge — Enterprise severity & status badges.
+ * ThreatBadge, StatusBadge, TypeBadge exports.
  */
-import { cn } from "@/lib/utils";
-import { ThreatLevel } from "@/types";
+import type { ReactNode } from "react";
 
-type BadgeVariant =
-  | "green"
-  | "cyan"
-  | "red"
-  | "yellow"
-  | "orange"
-  | "gray"
-  | "ghost";
-
-interface BadgeProps {
-  children: React.ReactNode;
-  variant?: BadgeVariant;
+export interface BadgeProps {
+  children: ReactNode;
+  variant?: "green" | "cyan" | "red" | "yellow" | "orange" | "purple" | "gray" | "new";
   dot?: boolean;
   className?: string;
 }
 
-const variantMap: Record<BadgeVariant, string> = {
-  green: "bg-neon-green/15 text-neon-green border border-neon-green/30",
-  cyan: "bg-cyan/15 text-cyan border border-cyan/30",
-  red: "bg-red-500/15 text-red-400 border border-red-500/30",
-  yellow: "bg-yellow-400/15 text-yellow-400 border border-yellow-400/30",
-  orange: "bg-orange-400/15 text-orange-400 border border-orange-400/30",
-  gray: "bg-white/10 text-white/60 border border-white/10",
-  ghost: "text-white/50",
+const variantStyles: Record<string, React.CSSProperties> = {
+  green:  { background: "rgba(0,255,65,0.12)",   color: "#00FF41", border: "1px solid rgba(0,255,65,0.25)" },
+  cyan:   { background: "rgba(0,212,255,0.12)",  color: "#00D4FF", border: "1px solid rgba(0,212,255,0.25)" },
+  red:    { background: "rgba(255,51,51,0.15)",  color: "#ff6666", border: "1px solid rgba(255,51,51,0.3)" },
+  yellow: { background: "rgba(255,200,0,0.15)",  color: "#ffc800", border: "1px solid rgba(255,200,0,0.3)" },
+  orange: { background: "rgba(255,107,0,0.15)",  color: "#ff8533", border: "1px solid rgba(255,107,0,0.3)" },
+  purple: { background: "rgba(168,85,247,0.15)", color: "#c084fc", border: "1px solid rgba(168,85,247,0.3)" },
+  gray:   { background: "rgba(255,255,255,0.07)",color: "rgba(255,255,255,0.45)", border: "1px solid rgba(255,255,255,0.1)" },
+  new:    { background: "linear-gradient(135deg, rgba(0,255,65,0.2), rgba(0,212,255,0.2))", color: "#00FF41", border: "1px solid rgba(0,255,65,0.3)" },
 };
 
-const dotMap: Record<BadgeVariant, string> = {
-  green: "bg-neon-green shadow-[0_0_6px_rgba(0,255,65,0.8)]",
-  cyan: "bg-cyan shadow-[0_0_6px_rgba(0,212,255,0.8)]",
-  red: "bg-red-400",
-  yellow: "bg-yellow-400",
-  orange: "bg-orange-400",
-  gray: "bg-white/40",
-  ghost: "bg-white/20",
-};
-
-export function Badge({ children, variant = "gray", dot, className }: BadgeProps) {
+export function Badge({ children, variant = "gray", dot = false, className }: BadgeProps) {
   return (
     <span
-      className={cn(
-        "inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold",
-        variantMap[variant],
-        className
-      )}
+      className={className}
+      style={{
+        display: "inline-flex",
+        alignItems: "center",
+        gap: "0.3rem",
+        padding: "0.2rem 0.6rem",
+        borderRadius: "9999px",
+        fontSize: "0.6875rem",
+        fontWeight: 700,
+        letterSpacing: "0.02em",
+        whiteSpace: "nowrap",
+        ...variantStyles[variant],
+      }}
     >
       {dot && (
         <span
-          className={cn("w-1.5 h-1.5 rounded-full flex-shrink-0", dotMap[variant])}
+          style={{
+            display: "inline-block",
+            width: "5px",
+            height: "5px",
+            borderRadius: "50%",
+            background: "currentColor",
+            animation: "pulse-dot 2s ease-in-out infinite",
+          }}
         />
       )}
       {children}
@@ -62,31 +58,46 @@ export function Badge({ children, variant = "gray", dot, className }: BadgeProps
   );
 }
 
-/**
- * ThreatBadge — Maps ThreatLevel enum values to appropriate Badge variants.
- */
+// Threat level badge
+export type ThreatLevel = "critical" | "high" | "medium" | "low" | "info" | "none";
+
 export function ThreatBadge({ level }: { level: ThreatLevel }) {
-  const map: Record<ThreatLevel, { variant: BadgeVariant; label: string }> = {
-    critical: { variant: "red", label: "Critical" },
-    high: { variant: "orange", label: "High" },
-    medium: { variant: "yellow", label: "Medium" },
-    low: { variant: "cyan", label: "Low" },
-    info: { variant: "gray", label: "Info" },
+  const map: Record<ThreatLevel, { variant: BadgeProps["variant"]; label: string }> = {
+    critical: { variant: "red",    label: "CRITICAL" },
+    high:     { variant: "orange", label: "HIGH" },
+    medium:   { variant: "yellow", label: "MEDIUM" },
+    low:      { variant: "cyan",   label: "LOW" },
+    info:     { variant: "gray",   label: "INFO" },
+    none:     { variant: "gray",   label: "NONE" },
   };
-  const { variant, label } = map[level];
-  return <Badge variant={variant} dot>{label}</Badge>;
+  const { variant, label } = map[level] || map.none;
+  return <Badge variant={variant}>{label}</Badge>;
 }
 
-/**
- * StatusBadge — Maps scan status to a Badge.
- */
-export function StatusBadge({ status }: { status: string }) {
-  const map: Record<string, { variant: BadgeVariant; label: string }> = {
-    completed: { variant: "green", label: "Completed" },
-    running: { variant: "cyan", label: "Running" },
-    pending: { variant: "yellow", label: "Pending" },
-    failed: { variant: "red", label: "Failed" },
+// Status badge (scan status)
+export type ScanStatus = "running" | "completed" | "pending" | "failed" | "scheduled";
+
+export function StatusBadge({ status }: { status: ScanStatus }) {
+  const map: Record<ScanStatus, { variant: BadgeProps["variant"]; label: string; dot?: boolean }> = {
+    running:   { variant: "cyan",   label: "RUNNING",   dot: true },
+    completed: { variant: "green",  label: "COMPLETED" },
+    pending:   { variant: "yellow", label: "PENDING" },
+    failed:    { variant: "red",    label: "FAILED" },
+    scheduled: { variant: "purple", label: "SCHEDULED" },
   };
-  const entry = map[status] ?? { variant: "gray" as BadgeVariant, label: status };
-  return <Badge variant={entry.variant} dot>{entry.label}</Badge>;
+  const { variant, label, dot } = map[status] || { variant: "gray", label: status.toUpperCase() };
+  return <Badge variant={variant} dot={dot}>{label}</Badge>;
+}
+
+// CVSS score badge
+export function CvssBadge({ score }: { score: number }) {
+  const variant =
+    score >= 9 ? "red" :
+    score >= 7 ? "orange" :
+    score >= 4 ? "yellow" : "green";
+  return (
+    <Badge variant={variant}>
+      CVSS {score.toFixed(1)}
+    </Badge>
+  );
 }

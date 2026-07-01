@@ -104,7 +104,7 @@ export default function ReportsPage() {
       />
 
       {/* ── Summary Stats ─────────────────────────────────── */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
         {SUMMARY_STATS.map(({ label, value, icon, color }, i) => (
           <motion.div
             key={label}
@@ -124,7 +124,7 @@ export default function ReportsPage() {
       </div>
 
       {/* ── Search + Filter bar ────────────────────────────── */}
-      <GlassCard className="mb-6" padding="sm">
+      <GlassCard className="mb-8" padding="sm">
         <div className="flex items-center gap-3">
           <div className="relative flex-1">
             <Search size={13} className="absolute left-3 top-1/2 -translate-y-1/2 text-white/25" />
@@ -145,7 +145,7 @@ export default function ReportsPage() {
 
       {/* ── Reports Table ─────────────────────────────────── */}
       <GlassCard padding="none">
-        <div className="px-5 py-4 border-b border-white/[0.06]">
+        <div className="px-7 py-5 border-b border-white/[0.06]">
           <h2 className="text-sm font-bold text-white">All Reports</h2>
           <p className="text-xs text-white/35 mt-0.5">{SAMPLE_REPORTS.length} reports total</p>
         </div>

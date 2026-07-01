@@ -1,14 +1,13 @@
 "use client";
 
 /**
- * AlertItem — Security alert row for the live threat feed.
+ * AlertItem — Enterprise security alert feed item.
  */
 import { motion } from "framer-motion";
-import { AlertTriangle, AlertCircle, Info, CheckCircle2, Clock } from "lucide-react";
-import { cn } from "@/lib/utils";
-import { ThreatLevel } from "@/types";
+import type { ThreatLevel } from "./Badge";
 
 interface AlertItemProps {
+  id: string;
   title: string;
   description: string;
   severity: ThreatLevel;
@@ -18,102 +17,90 @@ interface AlertItemProps {
   index?: number;
 }
 
-const severityConfig: Record<
-  ThreatLevel,
-  { icon: React.ElementType; color: string; bg: string; border: string; label: string }
-> = {
-  critical: {
-    icon: AlertTriangle,
-    color: "text-red-400",
-    bg: "bg-red-500/10",
-    border: "border-red-500/20",
-    label: "Critical",
-  },
-  high: {
-    icon: AlertCircle,
-    color: "text-orange-400",
-    bg: "bg-orange-500/10",
-    border: "border-orange-500/20",
-    label: "High",
-  },
-  medium: {
-    icon: AlertTriangle,
-    color: "text-yellow-400",
-    bg: "bg-yellow-400/10",
-    border: "border-yellow-400/20",
-    label: "Medium",
-  },
-  low: {
-    icon: Info,
-    color: "text-cyan",
-    bg: "bg-cyan/10",
-    border: "border-cyan/20",
-    label: "Low",
-  },
-  info: {
-    icon: CheckCircle2,
-    color: "text-white/40",
-    bg: "bg-white/5",
-    border: "border-white/10",
-    label: "Info",
-  },
+const severityConfig: Record<ThreatLevel, { color: string; bg: string; dot: string }> = {
+  critical: { color: "#ff6666", bg: "rgba(255,51,51,0.08)", dot: "#ff3333" },
+  high:     { color: "#ff8533", bg: "rgba(255,107,0,0.08)", dot: "#ff6b00" },
+  medium:   { color: "#ffc107", bg: "rgba(255,193,7,0.08)", dot: "#ffc107" },
+  low:      { color: "#00D4FF", bg: "rgba(0,212,255,0.08)", dot: "#00D4FF" },
+  info:     { color: "#9ca3af", bg: "rgba(107,114,128,0.08)", dot: "#6b7280" },
+  none:     { color: "#9ca3af", bg: "rgba(107,114,128,0.08)", dot: "#6b7280" },
 };
 
-export function AlertItem({
-  title,
-  description,
-  severity,
-  source,
-  time,
-  isRead = false,
-  index = 0,
-}: AlertItemProps) {
-  const config = severityConfig[severity];
-  const Icon = config.icon;
+export function AlertItem({ title, description, severity, source, time, isRead = false, index = 0 }: AlertItemProps) {
+  const cfg = severityConfig[severity] || severityConfig.none;
 
   return (
     <motion.div
       initial={{ opacity: 0, x: -10 }}
       animate={{ opacity: 1, x: 0 }}
-      transition={{ delay: index * 0.06, duration: 0.3 }}
-      className={cn(
-        "flex items-start gap-3 p-4 rounded-xl border transition-all duration-200",
-        "hover:bg-white/[0.02] cursor-pointer",
-        config.bg,
-        config.border,
-        !isRead && "border-l-2"
-      )}
+      transition={{ delay: index * 0.05 }}
+      style={{
+        padding: "0.75rem 1rem",
+        borderRadius: 10,
+        background: isRead ? "rgba(255,255,255,0.015)" : cfg.bg,
+        border: "1px solid rgba(255,255,255,0.06)",
+        position: "relative",
+        overflow: "hidden",
+        cursor: "pointer",
+        transition: "background 150ms ease",
+        opacity: isRead ? 0.65 : 1,
+      }}
     >
-      {/* Severity Icon */}
-      <div className={cn("p-1.5 rounded-lg flex-shrink-0", config.bg)}>
-        <Icon size={14} className={config.color} />
-      </div>
+      {/* Left severity bar */}
+      <div
+        style={{
+          position: "absolute",
+          left: 0, top: 0, bottom: 0,
+          width: 3,
+          borderRadius: "3px 0 0 3px",
+          background: cfg.dot,
+        }}
+      />
 
-      {/* Content */}
-      <div className="flex-1 min-w-0">
-        <div className="flex items-center gap-2">
-          <p className={cn("text-sm font-semibold", isRead ? "text-white/60" : "text-white")}>
-            {title}
-          </p>
-          {!isRead && (
-            <span className="w-1.5 h-1.5 rounded-full bg-neon-green flex-shrink-0 animate-pulse" />
-          )}
+      <div style={{ paddingLeft: "0.25rem" }}>
+        <div style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", gap: "0.5rem", marginBottom: "0.25rem" }}>
+          <div style={{ display: "flex", alignItems: "center", gap: "0.5rem" }}>
+            {/* Pulse dot for critical */}
+            {severity === "critical" && !isRead && (
+              <span
+                style={{
+                  display: "inline-block",
+                  width: 6, height: 6,
+                  borderRadius: "50%",
+                  background: cfg.dot,
+                  flexShrink: 0,
+                  animation: "pulse-dot-red 1.5s ease-in-out infinite",
+                }}
+              />
+            )}
+            <span
+              style={{
+                display: "inline-flex",
+                alignItems: "center",
+                padding: "0.1rem 0.5rem",
+                borderRadius: 9999,
+                fontSize: "0.625rem",
+                fontWeight: 700,
+                letterSpacing: "0.04em",
+                background: `${cfg.dot}22`,
+                color: cfg.color,
+                border: `1px solid ${cfg.dot}44`,
+              }}
+            >
+              {severity.toUpperCase()}
+            </span>
+            <p style={{ fontSize: "0.8125rem", fontWeight: 600, color: "#e2e2f0", lineHeight: 1.3 }}>
+              {title}
+            </p>
+          </div>
+          <span style={{ fontSize: "0.6875rem", color: "rgba(255,255,255,0.3)", flexShrink: 0 }}>{time}</span>
         </div>
-        <p className="text-xs text-white/40 mt-0.5 truncate">{description}</p>
-        <div className="flex items-center gap-2 mt-1.5">
-          <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-white/5 text-white/40">
-            {source}
-          </span>
-          <span className={cn("text-[11px] font-bold px-2 py-0.5 rounded-full", config.bg, config.color)}>
-            {config.label}
-          </span>
-        </div>
-      </div>
-
-      {/* Time */}
-      <div className="flex items-center gap-1 text-[10px] text-white/25 flex-shrink-0 mt-0.5">
-        <Clock size={10} />
-        {time}
+        <p style={{ fontSize: "0.75rem", color: "rgba(255,255,255,0.45)", lineHeight: 1.5, marginBottom: "0.25rem" }}>
+          {description}
+        </p>
+        <p style={{ fontSize: "0.6875rem", color: "rgba(255,255,255,0.25)" }}>
+          Source: {source}
+        </p>
       </div>
     </motion.div>
   );
